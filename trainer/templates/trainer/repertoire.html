@@ -1,0 +1,29 @@
+{% extends 'trainer/base.html' %}{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'trainer/course.css' %}">{% endblock %}
+{% block content %}
+<a class="back" href="/">← Мои репертуары</a>
+<section class="page-heading compact">
+  <div><p class="eyebrow">РЕПЕРТУАР ЗА {{ rep.get_color_display|upper }}</p>
+    <h1>{{ rep.title }}</h1><p class="muted">Вариантов: {{ total }} · К повторению: {{ due }}</p>
+  </div>
+  <div class="chapter-actions">
+    <a class="button secondary" href="{% url 'export' rep.pk %}">↓ Экспорт PGN</a>
+    <a class="button secondary danger" href="{% url 'delete_repertoire' rep.pk %}">Удалить репертуар</a>
+  </div>
+</section>
+<div class="section-heading"><h2>Главы <span class="count">{{ chapters|length }}</span></h2></div>
+<p class="muted">Выберите главу, чтобы посмотреть варианты или начать тренировку.</p>
+<div class="chapter-grid">
+  {% for chapter in chapters %}
+  <a class="chapter-card" href="{% url 'chapter' rep.pk chapter.pk %}">
+    <div class="chapter-cover"><span class="chapter-index">ГЛАВА {{ forloop.counter|stringformat:'02d' }}</span><span class="chapter-piece" aria-hidden="true">♞</span><span class="chapter-cover-count">Вариантов: {{ chapter.variants }}</span></div>
+    <div class="chapter-content"><h3>{{ chapter.title }}</h3>
+      <p class="muted small">Вариантов: {{ chapter.total }} · К повторению: {{ chapter.due }}</p>
+      <div class="chapter-progress-label"><span>Полностью повторено вариантов</span><strong>{{ chapter.percent }}%</strong></div>
+      <div class="chapter-progress" role="progressbar" aria-label="Полностью повторено вариантов" aria-valuenow="{{ chapter.percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ chapter.percent }}%"></span></div>
+      <span class="chapter-open">Открыть главу <span aria-hidden="true">→</span></span>
+    </div>
+  </a>
+  {% empty %}<p class="muted">В этом репертуаре пока нет глав.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'trainer/base.html' %}{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'trainer/course.css' %}?v=2">{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'repertoire' rep.pk %}">← Все главы</a>
+<section class="page-heading compact"><div><p class="eyebrow">{{ rep.title }}</p><h1>{{ chapter.title }}</h1><p class="muted">Вариантов: {{ total }} · К повторению: {{ due }}</p></div></section>
+<div class="chapter-actions">
+  <form method="post" action="{% url 'start' rep.pk %}">{% csrf_token %}<input type="hidden" name="chapter" value="{{ chapter.pk }}"><input type="hidden" name="mode" value="review"><button class="button primary">Повторить главу →</button></form>
+</div>
+{% if next_review %}
+<section id="chapter-review-wait" class="chapter-review-wait" data-next-review="{{ next_review|date:'c' }}" data-server-now="{{ now|date:'c' }}" aria-labelledby="review-wait-title">
+  <span class="review-wait-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+  <div><p class="eyebrow">ВСЕ ВАРИАНТЫ ПОВТОРЕНЫ</p><h2 id="review-wait-title">До повторения осталось</h2><time id="review-countdown" datetime="{{ next_review|date:'c' }}" role="timer" aria-live="off">{{ next_review|timeuntil:now }}</time><a id="review-ready-link" class="button primary" href="{% url 'chapter' rep.pk chapter.pk %}" hidden>Обновить список вариантов →</a></div>
+</section>
+{% endif %}
+<div class="section-heading"><h2>Содержание главы <span class="count">{{ variants|length }}</span></h2></div>
+<div class="variation-grid">
+{% for variant in variants %}
+  <a class="variation-card" href="{% url 'variation' rep.pk chapter.pk variant.id %}">
+    <span class="variation-number">{{ variant.number|stringformat:'02d' }}</span>
+    <div class="variation-info"><h3>{% if variant.title %}{{ variant.title }}{% else %}Вариант {{ variant.number }}{% endif %}</h3>
+      <p class="variation-preview">{% if variant.introduction %}Введение · комментарий автора{% else %}{{ variant.preview }}{% endif %}</p>
+      <div class="variation-meta"><span>{% if variant.introduction %}{% if variant.learned %}Изучено{% else %}Читать{% endif %}{% else %}{% if variant.due %}К повторению{% else %}Повторение запланировано{% endif %}{% endif %}</span><span>Прогресс {{ variant.percent }}%</span></div>
+      <div class="chapter-progress" style="margin-top:12px" role="progressbar" aria-label="Прогресс варианта" aria-valuenow="{{ variant.percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ variant.percent }}%"></span></div>
+    </div><span aria-hidden="true">↗</span>
+  </a>
+{% empty %}<p class="muted">В этой главе пока нет вариантов.</p>{% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'trainer/chapter-review-countdown.js' %}?v=1"></script>{% endblock %}

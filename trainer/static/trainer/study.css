@@ -1,0 +1,12 @@
+.move-tree.notation{display:block;position:relative;max-height:620px;max-height:min(70vh,620px);overflow:auto;margin:20px 0;padding:16px;background:#f3f5ed;border:1px solid var(--line);border-radius:8px;line-height:2.25;font-size:16px;scrollbar-gutter:stable}
+.notation-item{display:inline-block;white-space:nowrap;margin-right:5px}
+.notation-comment{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.8;color:#4c5d50;margin:12px 0 18px}
+.notation-comment.introduction{margin-top:0}
+.notation-pair{display:inline-block;white-space:nowrap;margin-right:9px}
+.notation-number{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-right:3px}
+.notation .move-button{display:inline-block;padding:3px 6px;font-size:16px;line-height:1.5;color:var(--ink);font-weight:500;min-width:28px;text-align:center}
+.notation .move-button.active{background:var(--green);color:white;font-weight:650}
+.notation .move-button:hover{background:#dfe7ce;color:var(--ink)}
+.notation .move-button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.board-controls #move-label{font-variant-numeric:tabular-nums;color:var(--muted)}
+.notation-help{margin:12px 0 0;text-align:center}

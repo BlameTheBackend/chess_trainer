@@ -1,0 +1,13 @@
+.cm-chessboard .arrows,.cm-chessboard .markers{pointer-events:none}
+.cm-chessboard .annotation-arrow .arrow-head{fill:#248d43;fill-rule:nonzero}
+.cm-chessboard .annotation-arrow .arrow-line{stroke:#248d43;stroke-linecap:round;opacity:.8}
+.cm-chessboard .marker.annotation-circle{stroke:#248d43;stroke-width:3px;fill:none;opacity:.85}
+.cm-chessboard .marker.legal-move-dot{fill:#23382e;opacity:.18}
+.cm-chessboard.default.border-type-frame .board .border{fill:#f3e5ce}
+.cm-chessboard.default.border-type-frame .board .border-inner{fill:#b58863;stroke:#b58863}
+.cm-chessboard.default.border-type-frame .coordinates .coordinate{fill:#6b4f39;font-weight:600}
+.cm-chessboard.default .board .square.white.last-move-from,.cm-chessboard.default .board .square.white.last-move-to{fill:#ead18b}
+.cm-chessboard.default .board .square.black.last-move-from,.cm-chessboard.default .board .square.black.last-move-to{fill:#ccb06b}
+.cm-chessboard.default .board .square.white.selected-square{fill:#efbe68}
+.cm-chessboard.default .board .square.black.selected-square{fill:#d9a34e}
+.cm-chessboard.default .board .square.white.king-in-check,.cm-chessboard.default .board .square.black.king-in-check{fill:#df7868}

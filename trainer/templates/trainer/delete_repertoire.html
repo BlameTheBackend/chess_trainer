@@ -1,0 +1,20 @@
+{% extends 'trainer/base.html' %}{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'trainer/course.css' %}">{% endblock %}
+{% block content %}
+<div class="narrow">
+  <a class="back" href="{% url 'repertoire' rep.pk %}">← К репертуару</a>
+  <p class="eyebrow">УДАЛЕНИЕ РЕПЕРТУАРА</p>
+  <h1>Удалить «{{ rep.title }}»?</h1>
+  <div class="panel form-panel">
+    <p>Все главы, варианты, прогресс и сессии этого репертуара будут удалены. Восстановить их не получится.</p>
+    <p class="muted">Можно сохранить исходный файл перед удалением: <a class="accent" href="{% url 'export' rep.pk %}">скачать PGN</a>.</p>
+    <form method="post" action="{% url 'delete_repertoire' rep.pk %}">
+      {% csrf_token %}
+      <div class="chapter-actions">
+        <button class="button danger-solid" type="submit">Да, удалить репертуар</button>
+        <a class="button secondary" href="{% url 'repertoire' rep.pk %}">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

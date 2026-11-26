@@ -1,0 +1,11 @@
+{% load socialaccount %}
+{% if google_oauth_enabled %}
+<form method="post" action="{% provider_login_url 'google' %}">
+  {% csrf_token %}
+  <button class="button secondary wide" type="submit"><span aria-hidden="true">G</span> Войти через Google</button>
+</form>
+{% else %}
+<button class="button secondary wide" type="button" disabled aria-describedby="google-unavailable" style="cursor:not-allowed"><span aria-hidden="true">G</span> Войти через Google</button>
+<p class="muted small" id="google-unavailable">Вход через Google пока недоступен.</p>
+{% endif %}
+<p class="muted small">или используйте логин и пароль</p>

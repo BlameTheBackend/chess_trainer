@@ -1,0 +1,17 @@
+{% load static %}
+<div class="board-tools" aria-label="Настройки доски">
+  <button type="button" class="board-tool" data-tool="settings" title="Настройки доски" aria-label="Настройки доски" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 3-.8 2.4-2.3 1-2.3-.8L2.8 9l1.7 1.8v2.4L2.8 15l1.8 3.4 2.3-.8 2.3 1L10 21h4l.8-2.4 2.3-1 2.3.8 1.8-3.4-1.7-1.8v-2.4L21.2 9l-1.8-3.4-2.3.8-2.3-1L14 3Z"/></svg></button>
+  <button type="button" class="board-tool" data-tool="sound" title="Звук ходов" aria-label="Выключить звук ходов" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4Z"/><path data-sound-on d="M16 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/><path data-sound-off d="m16 9 5 6m0-6-5 6"/></svg></button>
+  {% if training_tools %}<button type="button" class="board-tool" data-tool="auto-next" title="Автопереход к следующему варианту выключен. Включить" aria-label="Автопереход к следующему варианту выключен. Включить" aria-pressed="false"><svg data-auto-next-on viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7m8-14 7 7-7 7"/></svg><svg data-auto-next-off viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 7 7-7 7M15 5v14m5-14v14"/></svg></button>{% endif %}
+  <button type="button" class="board-tool" data-tool="zoom" title="Масштаб доски" aria-label="Масштаб доски" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M4 4l6 6m10 5v5h-5m5 0-6-6"/></svg></button>
+  <a class="board-tool" data-tool="analysis" href="{% url 'analysis' %}" title="Анализ текущей позиции" aria-label="Анализ текущей позиции"><img src="{% static 'trainer/computer-analysis.svg' %}" width="19" height="19" alt="" aria-hidden="true"></a>
+  <button type="button" class="board-tool" data-tool="bot" title="Игра с ботом — скоро" aria-label="Игра с ботом — скоро" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 7V3m-2 0h4M8 12v2m8-2v2m-8 3h8M1 11v5m22-5v5"/></svg></button>
+  <div class="board-tools-popover" data-panel="settings" hidden>
+    <strong>Настройки доски</strong>
+    <label><input type="checkbox" data-option="coordinates" checked> Координаты доски</label>
+    <label><input type="checkbox" data-option="hints" checked> Точки допустимых ходов</label>
+  </div>
+  <div class="board-tools-popover" data-panel="zoom" hidden>
+    <label class="board-scale-label">Масштаб доски <output data-scale-value>100%</output><input type="range" min="70" max="120" step="5" value="100" data-option="scale" aria-label="Масштаб доски"></label>
+  </div>
+</div>

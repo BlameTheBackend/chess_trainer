@@ -1,0 +1,32 @@
+{% extends 'trainer/base.html' %}{% load static %}
+{% block title %}Анализ — MoveMind{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'vendor/cm-chessboard/assets/chessboard.css' %}">
+<link rel="stylesheet" href="{% static 'trainer/study.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'trainer/analysis.css' %}?v=5">
+{% endblock %}
+{% block content %}
+<section class="page-heading compact"><div><p class="eyebrow">ПРОВЕРЯЙТЕ СВОИ ИДЕИ</p><h1>Анализ</h1></div></section>
+<div class="study-layout analysis-layout">
+  <section class="board-panel">
+    <div class="board-top"><span id="turn-label">Ход белых</span><button id="flip" class="text-button" type="button">⇅ Перевернуть</button></div>
+    <div id="board"></div>
+    <p class="small muted notation-help">← → — по ходам · ↑ ↓ — в конец / начало · ПКМ — стрелки и круги</p>
+    <div id="promotion" class="promotion" hidden><span>Превращение пешки:</span><button data-piece="q">Ферзь</button><button data-piece="r">Ладья</button><button data-piece="b">Слон</button><button data-piece="n">Конь</button></div>
+    <form id="fen-form" class="fen-form"><label for="fen">Позиция FEN</label><div><input id="fen" name="fen" spellcheck="false" autocomplete="off" aria-describedby="analysis-message"><button type="submit" class="button secondary">Загрузить</button></div></form>
+    <p id="analysis-message" class="small muted" role="status" aria-live="polite"></p>
+  </section>
+  <aside class="analysis-sidebar">
+    <section class="panel engine-panel">
+      <div class="engine-heading"><div><p class="eyebrow">ДВИЖОК</p><h2>Stockfish 19 <span class="engine-badge">NNUE</span></h2></div><label class="engine-switch"><input id="engine-toggle" type="checkbox" role="switch" aria-label="Движок Stockfish" checked><span class="engine-switch-track" aria-hidden="true"></span></label></div>
+      <div class="engine-settings"><label for="engine-lines">Линий анализа</label><select id="engine-lines"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select><span id="engine-depth">Глубина —</span></div>
+      <label class="engine-arrow-settings"><input id="engine-arrows" type="checkbox" checked><span>Показывать стрелки</span></label>
+      <p id="engine-status" class="small muted" role="status" aria-live="polite">Загрузка Stockfish 19…</p>
+      <div id="engine-results" class="engine-results"><p class="muted small">Включите движок, чтобы увидеть оценку и лучшие продолжения.</p></div>
+      <p class="small muted engine-footnote">Нажмите ход в линии, чтобы посмотреть его на доске.</p>
+    </section>
+    <section class="panel notation-panel"><p class="eyebrow">НОТАЦИЯ</p><div id="moves" class="move-tree notation" role="group" aria-label="Ходы анализа"><p class="muted small">Сделайте ход на доске, чтобы начать.</p></div>{% include 'trainer/board_toolbar.html' %}</section>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'trainer/analysis.js' %}?v=18"></script>{% endblock %}

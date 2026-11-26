@@ -1,0 +1,25 @@
+.analysis-sidebar{display:grid;gap:20px;min-width:0}.engine-panel,.notation-panel{padding:24px}.engine-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.engine-heading .eyebrow{margin-bottom:8px}.engine-heading h2{font-size:23px;margin-bottom:0}.engine-badge{font-size:10px;letter-spacing:.5px;padding:4px 6px;background:#e8eedc;border-radius:4px;vertical-align:middle}.engine-settings{display:flex;align-items:center;gap:12px;margin:22px 0 12px;font-size:12px}.engine-settings select{width:64px;padding:6px 10px}.engine-settings #engine-depth{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}.engine-results{display:grid;gap:10px;min-height:100px}.engine-line{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:12px;background:#f0f3e9;border-radius:7px}.engine-score{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}.engine-line small{display:block;font-size:10px;color:var(--muted);font-weight:400}.engine-pv{line-height:1.9;font-size:13px}.engine-pv button{border:0;background:transparent;color:var(--ink);padding:2px 4px;border-radius:4px;font-size:13px}.engine-pv button:hover,.engine-pv button:focus-visible{background:#dce7c8}.engine-pv .pv-number{font-size:11px;color:var(--muted);margin-left:4px}.engine-footnote{margin:16px 0 0;font-size:11px}.notation-panel .eyebrow{margin-bottom:8px}.notation-panel .notation{max-height:260px;margin:0;background:transparent;border:0;padding:0}.notation-branch{color:var(--muted);font-size:14px}.notation-branch .move-button{font-size:14px}.fen-form{margin-top:22px}.fen-form label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}.fen-form>div{display:flex;gap:8px}.fen-form input{min-width:0;flex:1;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);font-size:11px;font-family:monospace}.analysis-layout #analysis-message.error{color:#a43c35}
+@media(max-width:650px){.engine-panel,.notation-panel{padding:20px}.engine-heading h2{font-size:20px}.engine-line{grid-template-columns:58px minmax(0,1fr)}.fen-form>div{flex-direction:column}.topbar nav.analysis-nav{display:flex;gap:14px}.topbar nav.analysis-nav .nav-link{font-size:12px}.topbar nav.analysis-nav .nav-link:first-child{display:none}}
+
+.engine-switch{display:inline-block;position:relative;flex:0 0 50px;width:50px;height:28px;cursor:pointer}
+.engine-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:1;cursor:pointer}
+.engine-switch-track{display:block;width:100%;height:100%;background:#cdd5c7;border-radius:20px;transition:background .18s}
+.engine-switch-track::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 3px #23382e30;transition:transform .18s}
+.engine-switch input:checked+.engine-switch-track{background:var(--green)}
+.engine-switch input:checked+.engine-switch-track::after{transform:translateX(22px)}
+.engine-switch input:focus-visible+.engine-switch-track{outline:2px solid var(--green);outline-offset:4px}
+.engine-arrow-settings{display:inline-flex;align-items:center;gap:7px;margin:0 0 8px;font-size:11px;color:var(--muted);cursor:pointer;min-height:24px}
+.engine-arrow-settings input{width:13px;height:13px;margin:0;accent-color:#87977b;cursor:pointer}
+.engine-arrow-settings:hover{color:var(--ink)}
+.engine-arrow-layer{pointer-events:none}
+.cm-chessboard .engine-arrow line{stroke:#248d43}
+.cm-chessboard .engine-arrow polygon{fill:#248d43}
+.engine-results{--engine-lines:3;--engine-row-height:72px;position:relative;min-height:0;height:calc(var(--engine-lines) * var(--engine-row-height) + (var(--engine-lines) - 1) * 10px);grid-template-rows:repeat(var(--engine-lines),var(--engine-row-height));align-content:start;overflow-anchor:none;contain:layout}
+.engine-line{height:var(--engine-row-height);min-height:0;align-items:center;overflow:hidden}
+.engine-score-value{display:block;white-space:nowrap;font-variant-numeric:tabular-nums}
+.engine-pv{height:44px;min-width:0;white-space:nowrap;overflow-x:auto;overflow-y:hidden;line-height:30px;padding-top:2px;scrollbar-width:thin;overflow-anchor:none}
+.pv-token{display:inline-block;white-space:nowrap}
+.engine-empty{position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:16px;text-align:center}
+#engine-status{height:36px;line-height:18px;overflow:auto}
+#engine-depth{min-width:105px;text-align:right;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.engine-switch-track,.engine-switch-track::after{transition:none}}

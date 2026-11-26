@@ -1,0 +1,43 @@
+{% extends 'trainer/base.html' %}{% load static %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'vendor/cm-chessboard/assets/chessboard.css' %}">
+<link rel="stylesheet" href="{% static 'trainer/study.css' %}?v=4">
+{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'chapter' rep.pk chapter.pk %}">← Все варианты</a>
+<section class="page-heading compact"><div><p class="eyebrow">{{ rep.title }} / {{ chapter.title }}</p><h1>{{ variation_title }}</h1><p id="variant-status" class="muted"></div></section>
+<div class="study-layout">
+  <section class="board-panel">
+    <div class="board-top"><span>Просмотр варианта</span><button id="flip" class="text-button">⇅ Перевернуть</button></div>
+    <div id="board" data-color="{{ rep.color }}"></div>
+    <div class="board-controls">
+      <button class="button secondary" id="first" aria-label="К началу варианта" title="К началу (↓)">↤</button>
+      <button class="button secondary" id="prev" aria-label="Предыдущий ход" title="Предыдущий ход (←)">←</button>
+      <span id="move-label" role="status" aria-live="polite"></span>
+      <button class="button secondary" id="next" aria-label="Следующий ход" title="Следующий ход (→)">→</button>
+      <button class="button secondary" id="last" aria-label="К концу варианта" title="К концу (↑)">↦</button>
+    </div>
+    <p class="small muted notation-help">← → — по ходам · ↑ — в конец · ↓ — в начало</p>
+  </section>
+  <aside class="panel study-sidebar">
+    <p class="eyebrow">ХОДЫ ВАРИАНТА</p>
+    <div id="moves" class="move-tree notation" role="group" aria-label="Шахматная нотация">
+      {% if introduction %}<p class="notation-comment introduction">{{ introduction }}</p>{% endif %}
+      {% for move in moves %}
+        <span class="notation-item">
+          {% if move.starts_number %}<span class="notation-number">{{ move.number }}{% if move.white %}.{% else %}...{% endif %}</span>{% endif %}
+          <button type="button" class="move-button" data-node-id="{{ move.node.pk }}">{{ move.node.san }}</button>
+        </span>
+        {% if move.node.comment %}<p class="notation-comment" data-comment-for="{{ move.node.pk }}">{{ move.node.comment }}</p>{% endif %}
+      {% empty %}{% if not introduction %}<p class="muted">В этом уроке нет ходов.</p>{% endif %}{% endfor %}
+    </div>
+    {% include 'trainer/board_toolbar.html' with training_tools=True %}
+    <div class="training-actions">
+      {% if total %}<form method="post" action="{% url 'start' rep.pk %}">{% csrf_token %}<input type="hidden" name="chapter" value="{{ chapter.pk }}"><input type="hidden" name="variant" value="{{ leaf.pk }}"><input type="hidden" name="mode" value="review"><button class="button primary wide">{% if studied %}Повторить вариант{% else %}Изучить вариант{% endif %} →</button></form>
+      {% else %}<form id="information-form" data-completed="{{ studied|yesno:'true,false' }}" data-next-url="{{ information_next_url|default:'' }}" method="post" action="{% url 'complete_information' rep.pk chapter.pk leaf.pk %}">{% csrf_token %}<button class="button primary wide">Продолжить →</button></form><p id="information-feedback" class="small muted" role="status" aria-live="polite"></p>{% endif %}
+    </div>
+  </aside>
+</div>
+{{ chapters|json_script:'chapters-data' }}
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'trainer/study.js' %}?v=18"></script>{% endblock %}

@@ -1,0 +1,8 @@
+Django>=5.2,<5.3
+chess>=1.11,<2
+fsrs>=6,<7
+psycopg[binary]>=3.2,<4
+gunicorn>=23,<24
+whitenoise>=6,<7
+django-allauth[socialaccount]>=65,<66
+python-dotenv>=1.2,<2
