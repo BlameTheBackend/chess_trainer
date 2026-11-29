@@ -47,6 +47,7 @@ class TrainingSession(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE)
     repertoire = models.ForeignKey(Repertoire,on_delete=models.CASCADE)
     scope_chapter = models.ForeignKey(Chapter, null=True, blank=True, on_delete=models.CASCADE, related_name='+')
+    all_courses = models.BooleanField(default=False)
     mode = models.CharField(max_length=10,default='review')
     queue = models.JSONField(default=list)
     cursor = models.PositiveIntegerField(default=0)

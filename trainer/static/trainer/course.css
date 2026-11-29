@@ -13,7 +13,7 @@
 .variation-card{display:flex;gap:18px;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:22px;transition:border-color .15s,background .15s;min-width:0}
 .variation-card:hover,.variation-card:focus-visible{border-color:#8ca276;background:#f3f5eb}
 .variation-number{display:grid;place-items:center;flex:0 0 43px;height:43px;background:#e9eedc;border-radius:9px;color:var(--green);font-size:14px;font-weight:600}
-.variation-info{min-width:0;flex:1}.variation-info h3{font-size:18px;margin-bottom:8px}.variation-preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted);margin-bottom:14px}.variation-meta{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted)}
+.variation-info{min-width:0;flex:1}.variation-info h3{font-size:18px;margin-bottom:8px}.variation-preview{white-space:normal;overflow-wrap:anywhere;line-height:1.7;font-size:12px;color:var(--muted);margin-bottom:14px}.variation-meta{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted)}
 .chapter-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}.chapter-actions form{margin:0}
 .chapter-review-wait{display:flex;align-items:center;gap:20px;padding:26px;margin:0 0 30px;border:1px solid #cbd9bd;border-radius:12px;background:#edf3e5}
 .review-wait-icon{display:grid;place-items:center;flex-shrink:0;width:50px;height:50px;border-radius:50%;background:#e0eacd;color:var(--green)}

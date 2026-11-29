@@ -50,7 +50,7 @@ try:
             else: route.fulfill(status=404,body='Not found')
         page.route('**/*',route_request)
         page.goto('http://movemind.test'+session_url,wait_until='networkidle')
-        page.wait_for_function('document.querySelector("#turn-label").textContent.length > 0')
+        page.wait_for_selector("#board .pieces use")
         assert abs(page.locator('#board').bounding_box()['width']-549) < 1
         sidebar=page.locator('#variant-sidebar').bounding_box()
         header=page.locator('.topbar').bounding_box()
@@ -69,7 +69,14 @@ try:
         assert abs(board['x']+board['width']/2-720) < 1
         assert board['x'] > sidebar['x']+sidebar['width']+24
         assert board['x']+board['width']+24 < notation['x']
-        assert page.locator('.training-board-controls').bounding_box()['y'] >= board['y']+board['height']
+        assert page.locator('.training-board-controls, #turn-label').count() == 0
+        assert page.locator('.board-tools #flip[data-tool="flip"]').count() == 1
+        assert page.locator('#flip svg').count() == 1
+        page.locator('#flip').click()
+        page.wait_for_function('!document.querySelector("#flip").disabled')
+        page.locator('#pause-timer').evaluate('el=>el.disabled=true')
+        assert page.locator('#pause-timer').evaluate('el=>getComputedStyle(el).cursor') == 'default'
+        page.locator('#pause-timer').evaluate('el=>el.disabled=false')
         page.screenshot(path=str(BASE/'training-sidebar-layout-preview.png'),full_page=True)
         page.locator('[data-tool="zoom"]').click()
         page.locator('[data-option="scale"]').evaluate('el=>{el.value=120;el.dispatchEvent(new Event("input",{bubbles:true}))}')

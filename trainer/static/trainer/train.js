@@ -1,6 +1,6 @@
 import {makeBoard, bindFlip, COLOR, INPUT_EVENT_TYPE, withLegalMoveHints} from './board.js?v=7';
 import {attachBoardTools} from './board-tools.js?v=9';
-import {PendingVariants} from './pending-variants.js?v=3';
+import {PendingVariants} from './pending-variants.js?v=4';
 
 const $ = id => document.getElementById(id);
 const root = $('session-root');
@@ -13,6 +13,7 @@ let autoAdvance, networkFailed = false;
 let displayedFen;
 let flipping = false;
 let autoNextVariant = false;
+let pauseOnHide = document.hidden;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function showPosition(position, animated = false) {
@@ -45,6 +46,7 @@ function controls() {
 
 function scheduleAdvance() {
     clearTimeout(autoAdvance);
+    if (document.hidden || pauseOnHide) return;
     if (busy || networkFailed || !state?.answered || state.revealed || state.done) return;
     if (state.variant_complete && (!autoNextVariant || !state.next_variant)) return;
     const revision = state.revision;
@@ -72,7 +74,16 @@ async function refresh() {
     const response = await fetch(root.dataset.url, {cache: 'no-store'});
     if (!response.ok) throw new Error('Не удалось загрузить сессию. Обновите страницу.');
     await render(await response.json());
+    pauseIfHidden();
     scheduleAdvance();
+}
+
+function pauseIfHidden() {
+    if (!pauseOnHide || busy || !state) return;
+    pauseOnHide = false;
+    if (state.mode === 'review' && !state.paused && !state.answered && !state.done) {
+        send('pause');
+    }
 }
 
 async function send(action, extra = {}) {
@@ -106,6 +117,7 @@ async function send(action, extra = {}) {
         controls();
         if (action === 'pause' && state.paused) $('resume-timer').focus({preventScroll: true});
         if (action === 'resume' && !state.paused) $('pause-timer').focus({preventScroll: true});
+        pauseIfHidden();
         scheduleAdvance();
     }
 }
@@ -136,6 +148,7 @@ function input(event) {
 async function render(data) {
     if (state?.id === data.id && data.revision < state.revision) return;
     const wasPaused = state?.paused;
+    const previousColor = state?.color;
     clearTimeout(autoAdvance);
     state = data;
     pendingVariants.render(data.pending_variants);
@@ -178,6 +191,11 @@ async function render(data) {
         });
         board.enableMoveInput(withLegalMoveHints(board, input, () => state.paused ? [] : state.legal),
             state.color === 'white' ? COLOR.white : COLOR.black);
+    } else if (previousColor && previousColor !== state.color) {
+        board.disableMoveInput();
+        board.enableMoveInput(withLegalMoveHints(board, input, () => state.paused ? [] : state.legal),
+            state.color === 'white' ? COLOR.white : COLOR.black);
+        await board.setOrientation(state.color === 'white' ? COLOR.white : COLOR.black);
     }
     const position = state.played || state.node;
     if (state.incorrect_played && !state.paused) {
@@ -191,7 +209,6 @@ async function render(data) {
         } finally { delete board.context.dataset.wrongPreview; }
     }
     await showPosition(state.paused ? '8/8/8/8/8/8/8/8' : position);
-    $('turn-label').textContent = state.color === 'white' ? 'Вы играете белыми' : 'Вы играете чёрными';
     $('chapter-name').textContent = state.chapter;
     $('task-title').textContent = state.variant_complete ? 'Вариант изучен и повторён' : state.paused ? 'Пауза' : state.revealed ? 'Ход из курса' : state.answered ? 'Верно' : 'Ваш ход';
     const history = $('history');
@@ -236,7 +253,13 @@ document.querySelectorAll('[data-piece]').forEach(button => {
     button.onclick = () => { $('promotion').hidden = true; send('move', {move: promotionBase + button.dataset.piece}); };
 });
 document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !busy) refresh().catch(error => message(error.message, true));
+    if (document.hidden) {
+        clearTimeout(autoAdvance);
+        pauseOnHide = true;
+        pauseIfHidden();
+    } else if (!busy) {
+        refresh().catch(error => message(error.message, true));
+    }
 });
 setInterval(updateTimer, 100);
 refresh().catch(error => message(error.message, true));

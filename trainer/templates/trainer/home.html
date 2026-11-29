@@ -1,7 +1,22 @@
-{% extends 'trainer/base.html' %}{% block content %}
-<section class="page-heading"><div><p class="eyebrow">ВАША ЕЖЕДНЕВНАЯ ПРАКТИКА</p><h1>Следующий ход — ваш.</h1><p class="muted lead">Изучайте идеи. Повторяйте ходы. Играйте увереннее.</p></div><a class="button primary" href="{% url 'import' %}">＋ Импорт PGN</a></section>
-<section class="hero"><div><p class="eyebrow">ОТ ЗНАНИЯ К ПРИВЫЧКЕ</p><h2>Хороший дебют<br>начинается с памяти.</h2><p>Ваши варианты и короткие повторения.<br>В одном спокойном пространстве.</p>{% if active %}<a class="button light" href="{% url 'session' active.pk %}">Продолжить тренировку ↗</a>{% else %}<a class="button light" href="#repertoires">К моим репертуарам ↓</a>{% endif %}</div><div class="hero-knight" aria-hidden="true">♞</div><div class="hero-label">01 / РАЗВИВАЙТЕ СВОЮ ИГРУ</div></section>
-<section class="stats"><div><span class="stat-label">Вариантов к повторению</span><strong>{{ due }}</strong><small>Новые и запланированные</small></div><div><span class="stat-label">Полностью повторено вариантов</span><strong>{{ learned }}<span class="stat-unit"> / {{ total }}</span></strong><small>Постепенно закрепляем знания</small></div><div><span class="stat-label">Мой ритм</span><strong>10<span class="stat-unit"> минут</span></strong><small>Ориентир для короткой сессии</small></div></section>
-<div class="section-heading" id="repertoires"><h2>Мои репертуары <span class="count">{{ reps|length }}</span></h2><span class="muted small">Ваши линии. Ваш стиль.</span></div>
-<div class="repertoire-grid">{% for rep in reps %}<article class="rep-card"><div class="card-art"><span>{% if rep.color == 'white' %}♘{% else %}♞{% endif %}</span><span class="pill">{{ rep.get_color_display }}</span></div><div class="card-body"><span class="eyebrow">ДЕБЮТНЫЙ РЕПЕРТУАР</span><h3><a href="{% url 'repertoire' rep.pk %}">{{ rep.title }}</a></h3><p class="muted">Вариантов: {{ rep.variants }} · К повторению: {{ rep.due }}</p><div class="card-actions"><a class="button secondary" href="{% url 'repertoire' rep.pk %}">Открыть ↗</a><form method="post" action="{% url 'start' rep.pk %}">{% csrf_token %}<button class="button primary">Повторить</button></form></div></div></article>{% empty %}<article class="empty-state"><span class="empty-icon">♙</span><h3>Здесь начнётся ваш репертуар</h3><p class="muted">Загрузите PGN или попробуйте итальянскую партию:<br>готовый пример с комментариями и двумя ветками.</p><form method="post" action="{% url 'demo' %}">{% csrf_token %}<button class="button primary">Попробовать пример →</button></form></article>{% endfor %}</div>
+{% extends 'trainer/base.html' %}{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'trainer/home.css' %}?v=1">{% endblock %}
+{% block content %}
+<section class="home-library">
+  <h1>Мои репертуары</h1>
+  <div class="home-summary"><span><strong>{{ due }}</strong> к повторению</span><span>Изучено <strong>{{ learned }} / {{ total }}</strong></span></div>
+  <div class="home-actions">
+    <form action="{% url 'start_all' %}" method="post">{% csrf_token %}<button class="button primary" type="submit" {% if not due %}disabled{% endif %}>Повторить все курсы →</button></form>
+    {% if active %}<a href="{% url 'session' active.pk %}">Продолжить тренировку ↗</a>{% endif %}
+  </div>
+  <nav class="home-tabs" aria-label="Фильтр репертуаров"><a href="{% url 'home' %}" {% if not due_only %}aria-current="page"{% endif %}>Все репертуары · {{ course_count }}</a><a href="{% url 'home' %}?filter=due" {% if due_only %}aria-current="page"{% endif %}>К повторению · {{ due_courses }}</a></nav>
+  <div class="home-courses">
+    {% for rep in reps %}<article class="home-course">
+      <a class="home-course-icon" href="{% url 'repertoire' rep.pk %}" aria-hidden="true" tabindex="-1">{% if rep.color == 'white' %}♘{% else %}♞{% endif %}</a>
+      <div class="home-course-info"><h2><a href="{% url 'repertoire' rep.pk %}">{{ rep.title }}</a></h2><p>{{ rep.get_color_display }} · {{ rep.learned }} из {{ rep.variants }} изучено</p><div class="home-progress" role="progressbar" aria-label="Изучено вариантов" aria-valuemin="0" aria-valuemax="{{ rep.variants }}" aria-valuenow="{{ rep.learned }}"><span style="width:{{ rep.percent }}%"></span></div></div>
+      {% if rep.due %}<form method="post" action="{% url 'start' rep.pk %}">{% csrf_token %}<button class="button primary" type="submit">Повторить · {{ rep.due }}</button></form>{% else %}<a class="button secondary" href="{% url 'repertoire' rep.pk %}">Открыть</a>{% endif %}
+    </article>{% empty %}<div class="home-empty">{% if due_only %}Все курсы повторены.{% else %}Добавьте репертуар, чтобы начать изучение.{% endif %}</div>{% endfor %}
+  </div>
+  <a class="home-add" href="{% url 'import' %}">＋ Добавить репертуар</a>
+  {% if not course_count %}<form class="home-demo" method="post" action="{% url 'demo' %}">{% csrf_token %}<button class="text-button" type="submit">Или попробовать пример →</button></form>{% endif %}
+</section>
 {% endblock %}

@@ -5,3 +5,7 @@ db.sqlite3
 .env
 staticfiles/
 *.tgz
+
+# Local Stockfish runtime (keep documentation and license in Git).
+trainer/static/vendor/stockfish/*.js
+trainer/static/vendor/stockfish/*.wasm

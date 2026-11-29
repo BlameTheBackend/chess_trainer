@@ -42,9 +42,32 @@ def home(request):
         rep.variants += stats[item.pk]['total']
         rep.due += stats[item.pk]['due']
         rep.learned += stats[item.pk]['learned']
+    for rep in reps:
+        rep.percent = round(100 * rep.learned / rep.variants) if rep.variants else 0
+    due_courses = sum(bool(rep.due) for rep in reps)
+    due_only = request.GET.get('filter') == 'due'
+    if due_only:
+        reps = [rep for rep in reps if rep.due]
     active = TrainingSession.objects.filter(user=request.user).order_by('-created_at')[:20]
     active = next((s for s in active if s.cursor < len(s.queue)),None)
-    return render(request,'trainer/home.html',{'reps':reps,'due':sum(rep.due for rep in reps),'learned':sum(rep.learned for rep in reps),'total':sum(rep.variants for rep in reps),'active':active})
+    return render(request,'trainer/home.html',{'reps':reps,'due':sum(item['due'] for item in stats.values()),'learned':sum(item['learned'] for item in stats.values()),'total':sum(item['total'] for item in stats.values()),'active':active,'due_courses':due_courses,'due_only':due_only,'course_count':len(reps_by_id)})
+
+@login_required
+@require_POST
+@transaction.atomic
+def start_all(request):
+    cards = Progress.objects.filter(user=request.user, node__chapter__repertoire__owner=request.user,
+                                    node__depth__gt=0, node__children__isnull=True,
+                                    due__lte=timezone.now()).order_by('due', 'id')
+    queue = list(cards.values_list('node_id', flat=True))
+    if not queue:
+        messages.info(request, 'На сегодня всё повторено.')
+        return redirect('home')
+    rep = Node.objects.select_related('chapter__repertoire').get(pk=queue[0]).chapter.repertoire
+    session = TrainingSession.objects.create(user=request.user, repertoire=rep, queue=queue, all_courses=True)
+    start_variant(session)
+    session.save()
+    return redirect('session', pk=session.pk)
 
 @login_required
 def import_pgn(request):
@@ -73,7 +96,7 @@ def repertoire(request,pk):
     for item in chapters:
         for field, value in stats[item.pk].items():
             setattr(item, field, value)
-    return render(request,'trainer/repertoire.html',{'rep':rep,'chapters':chapters,'due':sum(c.due for c in chapters),'total':sum(c.total for c in chapters)})
+    return render(request,'trainer/repertoire.html',{'rep':rep,'chapters':chapters,'due':sum(c.due for c in chapters),'total':sum(c.total for c in chapters),'learned':sum(c.learned for c in chapters)})
 
 @login_required
 def chapter(request, pk, chapter_pk):
@@ -96,9 +119,16 @@ def chapter(request, pk, chapter_pk):
             continue
         line = variation_line(nodes, node)
         progress = progress_by_node.get(node.id)
+        preview = []
+        for index, move in enumerate(line[1:]):
+            before = line[index].fen.split()
+            if before[1] == 'w' or index == 0:
+                preview.append(f'{before[5]}{"." if before[1] == "w" else "..."}{move.san}')
+            else:
+                preview.append(move.san)
         variants.append({'id': node.id, 'number': len(variants) + 1,
             'title': line[0].title, 'introduction': node.depth == 0,
-            'preview': ' '.join(f'{(n.depth+1)//2}{"." if n.depth%2 else "..."} {n.san}' for n in line[1:9]),
+            'preview': ' '.join(preview),
             'depth': node.depth, 'total': int(progress is not None),
             'learned': int(bool(progress and progress.reviews)),
             'due': bool(node.depth > 0 and progress and progress.due <= now),

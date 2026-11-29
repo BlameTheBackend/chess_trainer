@@ -28,6 +28,8 @@ def start_variant(session):
     session.line_index = 0
     if session.cursor < len(session.queue):
         line = session_line(session)
+        if session.all_courses:
+            session.repertoire = line[-1].chapter.repertoire
         if chess.Board(line[0].fen).turn != (session.repertoire.color == 'white'):
             session.line_index = 1
     session.failed = False

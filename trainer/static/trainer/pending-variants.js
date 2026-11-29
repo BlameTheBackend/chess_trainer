@@ -38,7 +38,7 @@ export class PendingVariants {
     render(data) {
         if (!data) return;
         this.count = data.count;
-        this.container.querySelector('#pending-scope').textContent = data.scope === 'chapter' ? 'ВАРИАНТЫ ГЛАВЫ' : 'ВАРИАНТЫ КУРСА';
+        this.container.querySelector('#pending-scope').textContent = data.scope === 'all' ? 'ВАРИАНТЫ ВСЕХ КУРСОВ' : data.scope === 'chapter' ? 'ВАРИАНТЫ ГЛАВЫ' : 'ВАРИАНТЫ КУРСА';
         this.container.querySelector('#pending-title').textContent = data.title;
         this.container.querySelector('#pending-count').textContent = `Осталось: ${data.count}`;
         const wanted = new Set(data.chapters.flatMap(chapter => chapter.variants.map(variant => variant.id)));
@@ -72,7 +72,7 @@ export class PendingVariants {
                 group = {element, heading, items};
                 this.groups.set(chapter.id, group);
             }
-            group.heading.textContent = chapter.title;
+            group.heading.textContent = data.scope === 'all' ? `${chapter.repertoire__title} · ${chapter.title}` : chapter.title;
             group.heading.hidden = data.scope === 'chapter';
             if (group.element.parentNode !== this.list) {
                 const next = data.chapters.slice(index + 1).map(chapter => this.groups.get(chapter.id)?.element)

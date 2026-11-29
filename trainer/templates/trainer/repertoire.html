@@ -1,29 +1,22 @@
 {% extends 'trainer/base.html' %}{% load static %}
-{% block head %}<link rel="stylesheet" href="{% static 'trainer/course.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trainer/course-overview.css' %}?v=3">{% endblock %}
 {% block content %}
-<a class="back" href="/">← Мои репертуары</a>
-<section class="page-heading compact">
-  <div><p class="eyebrow">РЕПЕРТУАР ЗА {{ rep.get_color_display|upper }}</p>
-    <h1>{{ rep.title }}</h1><p class="muted">Вариантов: {{ total }} · К повторению: {{ due }}</p>
-  </div>
-  <div class="chapter-actions">
-    <a class="button secondary" href="{% url 'export' rep.pk %}">↓ Экспорт PGN</a>
-    <a class="button secondary danger" href="{% url 'delete_repertoire' rep.pk %}">Удалить репертуар</a>
+<section class="course-overview">
+  <a class="course-back" href="{% url 'home' %}">← Мои репертуары</a>
+  <header class="course-heading"><div><span class="course-color">{{ rep.get_color_display }}</span><h1>{{ rep.title }}</h1></div><div class="course-management"><a href="{% url 'export' rep.pk %}">↓ Экспорт PGN</a><a class="course-delete" href="{% url 'delete_repertoire' rep.pk %}">Удалить</a></div></header>
+  <div class="course-summary"><span><strong>{{ due }}</strong> к повторению</span><span>Изучено <strong>{{ learned }} / {{ total }}</strong></span></div>
+  <div class="course-actions"><form method="post" action="{% url 'start' rep.pk %}">{% csrf_token %}<button class="button primary" type="submit" {% if not due %}disabled{% endif %}>Повторить курс →</button></form></div>
+  <div class="course-section-heading"><h2>Главы <span>{{ chapters|length }}</span></h2></div>
+  <div class="course-chapters">
+    {% for chapter in chapters %}<article class="course-chapter">
+      <div class="course-chapter-cover"><span class="course-chapter-number">ГЛАВА {{ forloop.counter|stringformat:'02d' }}</span><span class="course-chapter-piece" aria-hidden="true">♞</span></div>
+      <div class="course-chapter-content">
+        <h3><a class="course-chapter-link" href="{% url 'chapter' rep.pk chapter.pk %}">{{ chapter.title }}</a></h3>
+        <div class="course-chapter-meta"><span>{{ chapter.total }} вариантов</span><span>{{ chapter.learned }} изучено</span></div>
+        <div class="course-progress" role="progressbar" aria-label="Изучено вариантов: {{ chapter.learned }} из {{ chapter.total }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ chapter.percent }}"><span style="width:{{ chapter.percent }}%"></span></div>
+        <div class="course-chapter-actions"><span class="course-chapter-open" aria-hidden="true">Открыть →</span>{% if chapter.due %}<form method="post" action="{% url 'start' rep.pk %}">{% csrf_token %}<input type="hidden" name="chapter" value="{{ chapter.pk }}"><button class="button primary" type="submit">Повторить · {{ chapter.due }}</button></form>{% else %}<span class="course-chapter-status">{% if chapter.learned %}Повторено{% else %}Не изучено{% endif %}</span>{% endif %}</div>
+      </div>
+    </article>{% empty %}<p class="course-empty">В этом репертуаре пока нет глав.</p>{% endfor %}
   </div>
 </section>
-<div class="section-heading"><h2>Главы <span class="count">{{ chapters|length }}</span></h2></div>
-<p class="muted">Выберите главу, чтобы посмотреть варианты или начать тренировку.</p>
-<div class="chapter-grid">
-  {% for chapter in chapters %}
-  <a class="chapter-card" href="{% url 'chapter' rep.pk chapter.pk %}">
-    <div class="chapter-cover"><span class="chapter-index">ГЛАВА {{ forloop.counter|stringformat:'02d' }}</span><span class="chapter-piece" aria-hidden="true">♞</span><span class="chapter-cover-count">Вариантов: {{ chapter.variants }}</span></div>
-    <div class="chapter-content"><h3>{{ chapter.title }}</h3>
-      <p class="muted small">Вариантов: {{ chapter.total }} · К повторению: {{ chapter.due }}</p>
-      <div class="chapter-progress-label"><span>Полностью повторено вариантов</span><strong>{{ chapter.percent }}%</strong></div>
-      <div class="chapter-progress" role="progressbar" aria-label="Полностью повторено вариантов" aria-valuenow="{{ chapter.percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ chapter.percent }}%"></span></div>
-      <span class="chapter-open">Открыть главу <span aria-hidden="true">→</span></span>
-    </div>
-  </a>
-  {% empty %}<p class="muted">В этом репертуаре пока нет глав.</p>{% endfor %}
-</div>
 {% endblock %}

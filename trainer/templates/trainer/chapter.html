@@ -1,5 +1,5 @@
 {% extends 'trainer/base.html' %}{% load static %}
-{% block head %}<link rel="stylesheet" href="{% static 'trainer/course.css' %}?v=2">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trainer/course.css' %}?v=3">{% endblock %}
 {% block content %}
 <a class="back" href="{% url 'repertoire' rep.pk %}">← Все главы</a>
 <section class="page-heading compact"><div><p class="eyebrow">{{ rep.title }}</p><h1>{{ chapter.title }}</h1><p class="muted">Вариантов: {{ total }} · К повторению: {{ due }}</p></div></section>

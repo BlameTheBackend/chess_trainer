@@ -9,3 +9,4 @@ urlpatterns += [path('repertoire/<int:pk>/chapter/<int:chapter_pk>/variation/<in
 urlpatterns += [path('repertoire/<int:pk>/chapter/<int:chapter_pk>/variation/<int:node_pk>/complete/', views.complete_information, name='complete_information')]
 urlpatterns += [path('repertoire/<int:pk>/delete/', views.delete_repertoire, name='delete_repertoire')]
 urlpatterns += [path('analysis/', views.analysis, name='analysis')]
+urlpatterns += [path('start-all/', views.start_all, name='start_all')]
